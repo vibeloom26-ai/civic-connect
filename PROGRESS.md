@@ -1,5 +1,9 @@
 # Progress
 
+## Frontend APK · 13 December 2026
+
+The redesigned Android 0.2.0 preview APK completed successfully on EAS Free as build `c0e4621d-1fa0-403c-973f-9460b24d3409`. The [installable APK](https://expo.dev/artifacts/eas/IuFVy-MSl9iG8xL_5XczFloJpjjk9HbtAEKsjHWL89Q.apk) returned HTTP 200 and is 112,053,318 bytes. The [build page](https://expo.dev/accounts/yashwanth-23/projects/vijayawada-civic-connect/builds/c0e4621d-1fa0-403c-973f-9460b24d3409) holds the build record. EAS reports that the Free artifact expires on 27 December 2026. On an Android device, download the APK, allow installation from the browser or Files when Android prompts, and open Civic Connect. Set the backend address to a reachable address on the same network and use the connection check before signing in. The phone flow and native MapLibre rendering still require physical device verification.
+
 ## Frontend design pass · 13 December 2026
 
 The portal overview, staff login and scoped workspace, and resident app were restyled without adding paid services or native dependencies. The resident app now has Feed, Explore, Report, My issues and Profile navigation. Feed and Explore use reviewer-approved nearby summaries and show an empty state when none exist. New overview and citizen navigation copy has English, Telugu and Hindi variants. The portal shows case counts from the current role's visible queue and keeps synthetic provenance in view. [Rendered screenshots and scope](docs/FRONTEND-DESIGN.md) are recorded. Browser interaction verified manager sign-in with 51 visible synthetic cases, citizen backend check and sign-in, Feed, Report and Telugu navigation. The 390-pixel citizen sign-in and portal overview had no horizontal overflow. Native handset interaction and translation review remain outstanding.
