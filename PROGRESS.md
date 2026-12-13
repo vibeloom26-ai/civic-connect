@@ -1,5 +1,9 @@
 # Progress
 
+## Live local walkthrough · 13 December 2026
+
+The database, Redis and object storage were healthy. Migrations and synthetic seeding completed. The API and worker were started, along with the Next.js staff portal and Expo citizen web server. API health/readiness, portal home/operations and citizen web entry returned HTTP 200. A live citizen request created ticket `VCC-00000060` in the `assigned` state; a manager could read the case and its map/statistics. All 20 automated tests, workspace typecheck, lint, formatting and PRD traceability passed. [Demo steps](docs/DEMO-WALKTHROUGH.md) explain how to reproduce the flow. The servers run on this computer's loopback addresses and stop when the processes or computer stop.
+
 ## Free-tier Android build · 13 December 2026
 
 The Expo account is authenticated as `yashwanth-23`. The app is linked to Expo project `4924bd7e-b38a-4617-822e-6515ed15a2cc`; EAS generated a remote Android keystore. One `preview` APK build completed on EAS Free as build `a31b2fe2-9b80-4dac-a0d3-c79c10e2aa56`. The [APK](https://expo.dev/artifacts/eas/eEx0ktZsMYmHOk4yh3LV8MA0S4O38yDpKAduaWswS0Y.apk) returned HTTP 200 and is 112,044,190 bytes. No paid plan or billable resource was activated. The [zero-budget policy](docs/ZERO-BUDGET-POLICY.md) records free fallbacks and separate production costs. Native map rendering and backend communication require verification on a physical phone.

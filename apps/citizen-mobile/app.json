@@ -7,11 +7,7 @@
     "web": {
       "bundler": "metro"
     },
-    "platforms": [
-      "ios",
-      "android",
-      "web"
-    ],
+    "platforms": ["ios", "android", "web"],
     "plugins": [
       "@maplibre/maplibre-react-native",
       [
