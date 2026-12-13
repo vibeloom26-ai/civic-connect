@@ -2,7 +2,7 @@
   "expo": {
     "name": "Vijayawada Civic Connect",
     "slug": "vijayawada-civic-connect",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "default",
     "web": {
       "bundler": "metro"
@@ -29,6 +29,7 @@
     ],
     "android": {
       "package": "org.vijayawadacivicconnect.prototype",
+      "versionCode": 2,
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"

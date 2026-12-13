@@ -63,6 +63,13 @@ type Notice = {
   created_at: string;
   read_at: string | null;
 };
+type NearbyItem = {
+  id: string;
+  title: string;
+  state: string;
+  distance_m: number;
+  synthetic: boolean;
+};
 const initial = {
   title: "",
   description: "",
@@ -143,6 +150,9 @@ export default function App() {
     [demoCode, setDemoCode] = useState(""),
     [code, setCode] = useState("");
   const [screen, setScreen] = useState<
+      | "feed"
+      | "explore"
+      | "profile"
       | "report"
       | "issues"
       | "notices"
@@ -150,10 +160,11 @@ export default function App() {
       | "review"
       | "picker"
       | "confirmation"
-    >("report"),
+    >("feed"),
     [catalog, setCatalog] = useState<Catalog | null>(null),
     [issues, setIssues] = useState<Summary[]>([]),
     [notices, setNotices] = useState<Notice[]>([]),
+    [nearby, setNearby] = useState<NearbyItem[]>([]),
     [detail, setDetail] = useState<Detail | null>(null),
     [draft, setDraft] = useState(initial),
     [reason, setReason] = useState(""),
@@ -191,6 +202,7 @@ export default function App() {
   useEffect(() => {
     if (!token) return;
     void loadCatalog();
+    void loadNearby(token);
   }, [token]);
   async function run(work: () => Promise<void>) {
     if (busy) return;
@@ -225,6 +237,17 @@ export default function App() {
     setNotices(await call<Notice[]>("notifications", token));
     setScreen("notices");
   }
+  async function loadNearby(sessionToken: string) {
+    try {
+      const result = await call<{ items: NearbyItem[] }>(
+        "geo/nearby?latitude=0.5&longitude=0.5&distanceM=5000",
+        sessionToken,
+      );
+      setNearby(result.items);
+    } catch {
+      setNearby([]);
+    }
+  }
   async function openCase(caseId: string) {
     setDetail(await call<Detail>("grievances/" + caseId, token));
     setScreen("detail");
@@ -252,6 +275,7 @@ export default function App() {
       );
       await saveToken(result.token);
       setToken(result.token);
+      setScreen("feed");
       setMessage("Signed in.");
     });
   }
@@ -262,7 +286,7 @@ export default function App() {
       setToken(null);
       setDetail(null);
       setIssues([]);
-      setScreen("report");
+      setScreen("feed");
     });
   }
   async function selectFile() {
@@ -347,379 +371,479 @@ export default function App() {
       </View>
     );
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={[
-        styles.content,
-        { width: Math.max(280, Math.min(windowWidth - 40, 720)) },
-      ]}
-    >
-      <StatusBar barStyle="dark-content" />
-      <Text style={styles.eyebrow}>
-        VIJAYAWADA CIVIC CONNECT · SYNTHETIC PROTOTYPE
-      </Text>
-      <Text style={styles.title}>Civic Connect</Text>
-      <View style={styles.row}>
-        {Object.entries(languages).map(([key, label]) => (
-          <Button
-            key={key}
-            title={label}
-            active={language === key}
-            onPress={() => setLanguage(key as Language)}
-          />
-        ))}
-      </View>
-      {error ? (
-        <Text accessibilityLiveRegion="polite" style={styles.error}>
-          {error}
+    <View style={styles.appShell}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={[
+          styles.content,
+          { width: Math.max(280, Math.min(windowWidth - 40, 720)) },
+        ]}
+      >
+        <StatusBar barStyle="dark-content" />
+        <Text style={styles.eyebrow}>
+          VIJAYAWADA CIVIC CONNECT · SYNTHETIC PROTOTYPE
         </Text>
-      ) : null}
-      {message ? (
-        <Text accessibilityLiveRegion="polite" style={styles.message}>
-          {message}
-        </Text>
-      ) : null}
-      <View style={styles.section}>
-        <Text style={styles.heading}>Prototype backend</Text>
-        <Text style={styles.note}>
-          Enter the backend HTTPS address or the computer's LAN address, for
-          example http://192.168.1.10:4100. The phone must be able to reach it.
-        </Text>
-        <Input
-          label="Backend address"
-          value={apiAddress}
-          onChange={setApiAddress}
-        />
-        <Button
-          title="Test connection"
-          disabled={busy || !apiAddress}
-          onPress={() => void connectBackend()}
-        />
-      </View>
-      {!token ? (
-        <View style={styles.section}>
-          <Text style={styles.heading}>{t.signIn}</Text>
-          <Text style={styles.note}>
-            Use a fictional +990 number with nine digits. The code appears here
-            for this local demonstration.
-          </Text>
-          <Input
-            label={t.phone}
-            value={phone}
-            onChange={setPhone}
-            keyboardType="phone-pad"
-          />
-          {challenge ? (
-            <>
-              <Text style={styles.note}>Prototype code: {demoCode}</Text>
-              <Input
-                label={t.code}
-                value={code}
-                onChange={setCode}
-                keyboardType="number-pad"
-              />
-              <Button
-                title={t.confirm}
-                disabled={busy}
-                onPress={() => void login()}
-              />
-            </>
-          ) : (
+        <Text style={styles.title}>Civic Connect</Text>
+        <View style={styles.row}>
+          {Object.entries(languages).map(([key, label]) => (
             <Button
-              title={t.request}
-              disabled={busy}
-              onPress={() => void begin()}
+              key={key}
+              title={label}
+              active={language === key}
+              onPress={() => setLanguage(key as Language)}
             />
-          )}
+          ))}
         </View>
-      ) : (
-        <>
-          <View style={styles.row}>
-            <Button
-              title={t.report}
-              active={screen === "report"}
-              onPress={() => setScreen("report")}
+        {error ? (
+          <Text accessibilityLiveRegion="polite" style={styles.error}>
+            {error}
+          </Text>
+        ) : null}
+        {message ? (
+          <Text accessibilityLiveRegion="polite" style={styles.message}>
+            {message}
+          </Text>
+        ) : null}
+        {!token || screen === "profile" ? (
+          <View style={styles.section}>
+            <Text style={styles.heading}>{t.backendTitle}</Text>
+            <Text style={styles.note}>{t.backendHelp}</Text>
+            <Input
+              label={t.backendAddress}
+              value={apiAddress}
+              onChange={setApiAddress}
             />
             <Button
-              title={t.issues}
-              active={screen === "issues"}
-              onPress={() => void run(loadIssues)}
-            />
-            <Button
-              title={t.notices}
-              active={screen === "notices"}
-              onPress={() => void run(loadNotices)}
+              title={t.testConnection}
+              disabled={busy || !apiAddress}
+              onPress={() => void connectBackend()}
             />
           </View>
-          {screen === "picker" ? (
-            <LocationPicker
-              initial={draft.location ?? undefined}
-              apiBase={base}
-              token={token}
-              onCancel={() => setScreen("report")}
-              onConfirm={(location) => {
-                setDraft((v) => ({
-                  ...v,
-                  location,
-                  landmark: location.landmark,
-                }));
-                draftKey.current = null;
-                setScreen("report");
-              }}
+        ) : null}
+        {!token ? (
+          <View style={styles.section}>
+            <Text style={styles.heading}>{t.signIn}</Text>
+            <Text style={styles.note}>
+              Use a fictional +990 number with nine digits. The code appears
+              here for this local demonstration.
+            </Text>
+            <Input
+              label={t.phone}
+              value={phone}
+              onChange={setPhone}
+              keyboardType="phone-pad"
             />
-          ) : null}
-          {screen === "report" ? (
-            <View style={styles.section}>
-              <Text style={styles.heading}>{t.report}</Text>
-              <Text style={styles.note}>
-                Your report can be reviewed even when routing is uncertain.
-              </Text>
-              <Text style={styles.label}>{t.category}</Text>
-              {catalog?.categories.length ? (
-                <View style={styles.row}>
-                  {catalog.categories.map((cat) => (
-                    <Button
-                      key={cat.id}
-                      title={cat.name}
-                      active={draft.categoryId === cat.id}
-                      onPress={() => setField("categoryId", cat.id)}
-                    />
-                  ))}
-                </View>
-              ) : (
-                <Button
-                  title="Retry categories"
-                  onPress={() => void loadCatalog()}
+            {challenge ? (
+              <>
+                <Text style={styles.note}>Prototype code: {demoCode}</Text>
+                <Input
+                  label={t.code}
+                  value={code}
+                  onChange={setCode}
+                  keyboardType="number-pad"
                 />
-              )}
-              <Input
-                label={t.title}
-                value={draft.title}
-                onChange={(v) => setField("title", v)}
+                <Button
+                  title={t.confirm}
+                  disabled={busy}
+                  onPress={() => void login()}
+                />
+              </>
+            ) : (
+              <Button
+                title={t.request}
+                disabled={busy}
+                onPress={() => void begin()}
               />
-              <Input
-                label={t.details}
-                value={draft.description}
-                onChange={(v) => setField("description", v)}
-                multiline
+            )}
+          </View>
+        ) : (
+          <>
+            {screen === "feed" ? (
+              <View style={styles.feedSection}>
+                <View style={styles.feedHeader}>
+                  <Text style={styles.feedEyebrow}>{t.feedEyebrow}</Text>
+                  <Text style={styles.feedTitle}>{t.feedTitle}</Text>
+                  <Text style={styles.feedNote}>{t.feedHelp}</Text>
+                </View>
+                <Button
+                  title={t.reportProblem}
+                  onPress={() => setScreen("report")}
+                />
+                <Text style={styles.heading}>{t.nearbyUpdates}</Text>
+                {nearby.length ? (
+                  nearby.map((item) => (
+                    <View key={item.id} style={styles.storyCard}>
+                      <Text style={styles.storyCategory}>
+                        {t.reviewedSynthetic}
+                      </Text>
+                      <Text style={styles.storyTitle}>{item.title}</Text>
+                      <Text style={styles.note}>
+                        {item.state.replaceAll("_", " ")} · about{" "}
+                        {Math.round(item.distance_m / 100) / 10} km away
+                      </Text>
+                    </View>
+                  ))
+                ) : (
+                  <View style={styles.emptyCard}>
+                    <Text style={styles.storyTitle}>{t.noUpdates}</Text>
+                    <Text style={styles.note}>{t.noUpdatesHelp}</Text>
+                  </View>
+                )}
+              </View>
+            ) : null}
+            {screen === "explore" ? (
+              <View style={styles.section}>
+                <Text style={styles.feedEyebrow}>{t.exploreEyebrow}</Text>
+                <Text style={styles.heading}>{t.exploreTitle}</Text>
+                <Text style={styles.note}>{t.exploreHelp}</Text>
+                <Button
+                  title={t.refreshNearby}
+                  onPress={() => void loadNearby(token)}
+                />
+                {nearby.length ? (
+                  nearby.map((item) => (
+                    <View key={item.id} style={styles.storyCard}>
+                      <Text style={styles.storyTitle}>{item.title}</Text>
+                      <Text style={styles.note}>
+                        {item.state.replaceAll("_", " ")} · approximately{" "}
+                        {Math.round(item.distance_m)} m away
+                      </Text>
+                    </View>
+                  ))
+                ) : (
+                  <View style={styles.emptyCard}>
+                    <Text style={styles.note}>{t.noNearby}</Text>
+                  </View>
+                )}
+              </View>
+            ) : null}
+            {screen === "picker" ? (
+              <LocationPicker
+                initial={draft.location ?? undefined}
+                apiBase={base}
+                token={token}
+                onCancel={() => setScreen("report")}
+                onConfirm={(location) => {
+                  setDraft((v) => ({
+                    ...v,
+                    location,
+                    landmark: location.landmark,
+                  }));
+                  draftKey.current = null;
+                  setScreen("report");
+                }}
               />
-              <Text style={styles.label}>{t.location}</Text>
-              <Button title={t.choose} onPress={() => setScreen("picker")} />
-              {draft.location ? (
+            ) : null}
+            {screen === "report" ? (
+              <View style={styles.section}>
+                <Text style={styles.heading}>{t.report}</Text>
                 <Text style={styles.note}>
-                  {draft.location.landmark} ·{" "}
-                  {draft.location.latitude.toFixed(5)},{" "}
-                  {draft.location.longitude.toFixed(5)}
+                  Your report can be reviewed even when routing is uncertain.
                 </Text>
-              ) : (
-                <>
-                  <Input
-                    label="Landmark"
-                    value={draft.landmark}
-                    onChange={(v) => setField("landmark", v)}
-                  />
-                  <Text style={styles.note}>
-                    If the map is unavailable, select a training ward.
-                  </Text>
+                <Text style={styles.label}>{t.category}</Text>
+                {catalog?.categories.length ? (
                   <View style={styles.row}>
-                    {catalog?.wards.map((ward) => (
+                    {catalog.categories.map((cat) => (
                       <Button
-                        key={ward.id}
-                        title={ward.name}
-                        active={draft.wardId === ward.id}
-                        onPress={() => setField("wardId", ward.id)}
+                        key={cat.id}
+                        title={cat.name}
+                        active={draft.categoryId === cat.id}
+                        onPress={() => setField("categoryId", cat.id)}
                       />
                     ))}
                   </View>
-                </>
-              )}
-              <Button
-                title={t.photo}
-                disabled={busy}
-                onPress={() => void selectFile()}
-              />
-              {draft.attachment ? (
-                <Text style={styles.note}>
-                  Attachment ready · {draft.attachment.mime}
-                </Text>
-              ) : null}
-              <Button
-                title={t.review}
-                disabled={
-                  !draft.categoryId ||
-                  !draft.title ||
-                  !draft.description ||
-                  !(draft.location || draft.wardId) ||
-                  busy
-                }
-                onPress={() => setScreen("review")}
-              />
-            </View>
-          ) : null}
-          {screen === "review" ? (
-            <View style={styles.section}>
-              <Text style={styles.heading}>{t.review}</Text>
-              <Text style={styles.body}>{draft.title}</Text>
-              <Text>{draft.description}</Text>
-              <Text>
-                {
-                  catalog?.categories.find((x) => x.id === draft.categoryId)
-                    ?.name
-                }
-              </Text>
-              <Text>{draft.location?.landmark ?? draft.landmark}</Text>
-              <Text>
-                {draft.location
-                  ? draft.location.latitude.toFixed(5) +
-                    ", " +
-                    draft.location.longitude.toFixed(5)
-                  : catalog?.wards.find((x) => x.id === draft.wardId)?.name}
-              </Text>
-              <View style={styles.row}>
-                <Button title={t.back} onPress={() => setScreen("report")} />
+                ) : (
+                  <Button
+                    title="Retry categories"
+                    onPress={() => void loadCatalog()}
+                  />
+                )}
+                <Input
+                  label={t.title}
+                  value={draft.title}
+                  onChange={(v) => setField("title", v)}
+                />
+                <Input
+                  label={t.details}
+                  value={draft.description}
+                  onChange={(v) => setField("description", v)}
+                  multiline
+                />
+                <Text style={styles.label}>{t.location}</Text>
+                <Button title={t.choose} onPress={() => setScreen("picker")} />
+                {draft.location ? (
+                  <Text style={styles.note}>
+                    {draft.location.landmark} ·{" "}
+                    {draft.location.latitude.toFixed(5)},{" "}
+                    {draft.location.longitude.toFixed(5)}
+                  </Text>
+                ) : (
+                  <>
+                    <Input
+                      label="Landmark"
+                      value={draft.landmark}
+                      onChange={(v) => setField("landmark", v)}
+                    />
+                    <Text style={styles.note}>
+                      If the map is unavailable, select a training ward.
+                    </Text>
+                    <View style={styles.row}>
+                      {catalog?.wards.map((ward) => (
+                        <Button
+                          key={ward.id}
+                          title={ward.name}
+                          active={draft.wardId === ward.id}
+                          onPress={() => setField("wardId", ward.id)}
+                        />
+                      ))}
+                    </View>
+                  </>
+                )}
                 <Button
-                  title={t.submit}
+                  title={t.photo}
                   disabled={busy}
-                  onPress={() => void submit()}
+                  onPress={() => void selectFile()}
+                />
+                {draft.attachment ? (
+                  <Text style={styles.note}>
+                    Attachment ready · {draft.attachment.mime}
+                  </Text>
+                ) : null}
+                <Button
+                  title={t.review}
+                  disabled={
+                    !draft.categoryId ||
+                    !draft.title ||
+                    !draft.description ||
+                    !(draft.location || draft.wardId) ||
+                    busy
+                  }
+                  onPress={() => setScreen("review")}
                 />
               </View>
-            </View>
-          ) : null}
-          {screen === "confirmation" ? (
-            <View style={styles.section}>
-              <Text style={styles.heading}>Report received</Text>
-              <Text style={styles.body}>{confirmation}</Text>
-              <Text style={styles.note}>
-                Keep this reference. You can follow the work and review the
-                result in My issues.
-              </Text>
-              <Button title={t.issues} onPress={() => void run(loadIssues)} />
-            </View>
-          ) : null}
-          {screen === "issues" ? (
-            <View style={styles.section}>
-              <Text style={styles.heading}>{t.issues}</Text>
-              {issues.length ? (
-                issues.map((item) => (
-                  <Pressable
-                    accessibilityRole="button"
-                    key={item.id}
-                    onPress={() => void run(() => openCase(item.id))}
-                    style={styles.rowItem}
-                  >
-                    <Text style={styles.label}>
-                      {item.ticket} · {item.title}
-                    </Text>
-                    <Text>
-                      {item.state.replaceAll("_", " ")}
-                      {item.overdue ? " · Overdue" : ""}
-                    </Text>
-                  </Pressable>
-                ))
-              ) : (
-                <Text style={styles.note}>
-                  No grievances yet. Create a report to begin.
+            ) : null}
+            {screen === "review" ? (
+              <View style={styles.section}>
+                <Text style={styles.heading}>{t.review}</Text>
+                <Text style={styles.body}>{draft.title}</Text>
+                <Text>{draft.description}</Text>
+                <Text>
+                  {
+                    catalog?.categories.find((x) => x.id === draft.categoryId)
+                      ?.name
+                  }
                 </Text>
-              )}
-            </View>
-          ) : null}
-          {screen === "detail" && detail ? (
-            <View style={styles.section}>
-              <Button title={t.back} onPress={() => setScreen("issues")} />
-              <Text style={styles.heading}>{detail.ticket}</Text>
-              <Text style={styles.body}>{detail.title}</Text>
-              <Text>{detail.description}</Text>
-              <Text style={styles.note}>
-                {detail.state.replaceAll("_", " ")} ·{" "}
-                {detail.location?.landmark}
-              </Text>
-              <Text style={styles.heading}>Timeline</Text>
-              {detail.timeline.map((event) => (
-                <View key={event.id} style={styles.rowItem}>
-                  <Text style={styles.label}>
-                    {event.kind.replaceAll("_", " ")}
-                  </Text>
-                  <Text>{event.note}</Text>
-                  <Text style={styles.note}>
-                    {new Date(event.created_at).toLocaleString()}
-                  </Text>
+                <Text>{draft.location?.landmark ?? draft.landmark}</Text>
+                <Text>
+                  {draft.location
+                    ? draft.location.latitude.toFixed(5) +
+                      ", " +
+                      draft.location.longitude.toFixed(5)
+                    : catalog?.wards.find((x) => x.id === draft.wardId)?.name}
+                </Text>
+                <View style={styles.row}>
+                  <Button title={t.back} onPress={() => setScreen("report")} />
+                  <Button
+                    title={t.submit}
+                    disabled={busy}
+                    onPress={() => void submit()}
+                  />
                 </View>
-              ))}
-              <Text>Evidence: {detail.media.length} item(s)</Text>
-              {detail.state === "awaiting_verification" ? (
-                <Button
-                  title={t.verify}
-                  disabled={busy}
-                  onPress={() => void act("verify")}
-                />
-              ) : null}
-              {["closed", "awaiting_verification"].includes(detail.state) ? (
-                <>
-                  <Input
-                    label={t.reason}
-                    value={reason}
-                    onChange={setReason}
-                    multiline
+              </View>
+            ) : null}
+            {screen === "confirmation" ? (
+              <View style={styles.section}>
+                <Text style={styles.heading}>Report received</Text>
+                <Text style={styles.body}>{confirmation}</Text>
+                <Text style={styles.note}>
+                  Keep this reference. You can follow the work and review the
+                  result in My issues.
+                </Text>
+                <Button title={t.issues} onPress={() => void run(loadIssues)} />
+              </View>
+            ) : null}
+            {screen === "issues" ? (
+              <View style={styles.section}>
+                <Text style={styles.heading}>{t.issues}</Text>
+                {issues.length ? (
+                  issues.map((item) => (
+                    <Pressable
+                      accessibilityRole="button"
+                      key={item.id}
+                      onPress={() => void run(() => openCase(item.id))}
+                      style={styles.rowItem}
+                    >
+                      <Text style={styles.label}>
+                        {item.ticket} · {item.title}
+                      </Text>
+                      <Text>
+                        {item.state.replaceAll("_", " ")}
+                        {item.overdue ? " · Overdue" : ""}
+                      </Text>
+                    </Pressable>
+                  ))
+                ) : (
+                  <Text style={styles.note}>
+                    No grievances yet. Create a report to begin.
+                  </Text>
+                )}
+              </View>
+            ) : null}
+            {screen === "detail" && detail ? (
+              <View style={styles.section}>
+                <Button title={t.back} onPress={() => setScreen("issues")} />
+                <Text style={styles.heading}>{detail.ticket}</Text>
+                <Text style={styles.body}>{detail.title}</Text>
+                <Text>{detail.description}</Text>
+                <Text style={styles.note}>
+                  {detail.state.replaceAll("_", " ")} ·{" "}
+                  {detail.location?.landmark}
+                </Text>
+                <Text style={styles.heading}>Timeline</Text>
+                {detail.timeline.map((event) => (
+                  <View key={event.id} style={styles.rowItem}>
+                    <Text style={styles.label}>
+                      {event.kind.replaceAll("_", " ")}
+                    </Text>
+                    <Text>{event.note}</Text>
+                    <Text style={styles.note}>
+                      {new Date(event.created_at).toLocaleString()}
+                    </Text>
+                  </View>
+                ))}
+                <Text>Evidence: {detail.media.length} item(s)</Text>
+                {detail.state === "awaiting_verification" ? (
+                  <Button
+                    title={t.verify}
+                    disabled={busy}
+                    onPress={() => void act("verify")}
+                  />
+                ) : null}
+                {["closed", "awaiting_verification"].includes(detail.state) ? (
+                  <>
+                    <Input
+                      label={t.reason}
+                      value={reason}
+                      onChange={setReason}
+                      multiline
+                    />
+                    <Button
+                      title={t.reopen}
+                      disabled={!reason.trim() || busy}
+                      onPress={() => void act("reopen")}
+                    />
+                  </>
+                ) : null}
+              </View>
+            ) : null}
+            {screen === "notices" ? (
+              <View style={styles.section}>
+                <Text style={styles.heading}>{t.notices}</Text>
+                {notices.length ? (
+                  notices.map((n) => (
+                    <Pressable
+                      accessibilityRole="button"
+                      key={n.id}
+                      style={styles.rowItem}
+                      onPress={() =>
+                        void run(async () => {
+                          await call(
+                            "notifications/" + n.id + "/read",
+                            token,
+                            "POST",
+                          );
+                          await openCase(n.case_id);
+                        })
+                      }
+                    >
+                      <Text>{n.kind.replaceAll("_", " ")}</Text>
+                      <Text style={styles.note}>
+                        {new Date(n.created_at).toLocaleString()}
+                      </Text>
+                    </Pressable>
+                  ))
+                ) : (
+                  <Text style={styles.note}>No notifications yet.</Text>
+                )}
+              </View>
+            ) : null}
+            {screen === "profile" ? (
+              <View style={styles.section}>
+                <Text style={styles.feedEyebrow}>{t.profileEyebrow}</Text>
+                <Text style={styles.heading}>{t.profileTitle}</Text>
+                <Text style={styles.note}>{t.profileHelp}</Text>
+                <View style={styles.profileActions}>
+                  <Button
+                    title={t.notices}
+                    onPress={() => void run(loadNotices)}
                   />
                   <Button
-                    title={t.reopen}
-                    disabled={!reason.trim() || busy}
-                    onPress={() => void act("reopen")}
+                    title={t.logout}
+                    disabled={busy}
+                    onPress={() => void logout()}
                   />
-                </>
-              ) : null}
-            </View>
-          ) : null}
-          {screen === "notices" ? (
-            <View style={styles.section}>
-              <Text style={styles.heading}>{t.notices}</Text>
-              {notices.length ? (
-                notices.map((n) => (
-                  <Pressable
-                    accessibilityRole="button"
-                    key={n.id}
-                    style={styles.rowItem}
-                    onPress={() =>
-                      void run(async () => {
-                        await call(
-                          "notifications/" + n.id + "/read",
-                          token,
-                          "POST",
-                        );
-                        await openCase(n.case_id);
-                      })
-                    }
-                  >
-                    <Text>{n.kind.replaceAll("_", " ")}</Text>
-                    <Text style={styles.note}>
-                      {new Date(n.created_at).toLocaleString()}
-                    </Text>
-                  </Pressable>
-                ))
-              ) : (
-                <Text style={styles.note}>No notifications yet.</Text>
-              )}
-            </View>
-          ) : null}
-          <View style={styles.footer}>
-            <Button
-              title={t.logout}
-              disabled={busy}
-              onPress={() => void logout()}
-            />
-          </View>
-        </>
-      )}
-    </ScrollView>
+                </View>
+                <Text style={styles.note}>{t.profileCaveat}</Text>
+              </View>
+            ) : null}
+          </>
+        )}
+      </ScrollView>
+      {token ? (
+        <View style={styles.bottomNav} accessibilityRole="tablist">
+          {(
+            [
+              ["feed", t.feed, "⌂"],
+              ["explore", t.explore, "⌕"],
+              ["report", t.report, "+"],
+              ["issues", t.issues, "≡"],
+              ["profile", t.profile, "○"],
+            ] as const
+          ).map(([target, title, icon]) => {
+            const selected =
+              screen === target ||
+              (target === "report" &&
+                ["picker", "review", "confirmation"].includes(screen)) ||
+              (target === "issues" && screen === "detail");
+            return (
+              <Pressable
+                key={target}
+                accessibilityRole="tab"
+                accessibilityLabel={title}
+                accessibilityState={{ selected }}
+                onPress={() => {
+                  if (target === "issues") void run(loadIssues);
+                  else setScreen(target);
+                }}
+                style={[styles.navItem, selected && styles.navItemActive]}
+              >
+                <Text
+                  style={[styles.navIcon, selected && styles.navTextActive]}
+                >
+                  {icon}
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.navLabel, selected && styles.navTextActive]}
+                >
+                  {title}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+    </View>
   );
 }
 const styles = StyleSheet.create({
+  appShell: { flex: 1, backgroundColor: c.paper },
   container: { flex: 1, backgroundColor: c.paper },
   content: {
     alignSelf: "center",
     padding: 20,
-    paddingTop: 44,
-    paddingBottom: 80,
+    paddingTop: 34,
+    paddingBottom: 32,
     gap: 16,
   },
   eyebrow: {
@@ -728,12 +852,24 @@ const styles = StyleSheet.create({
     color: c.accent,
     letterSpacing: 1,
   },
-  title: { fontSize: 34, fontWeight: "600", color: c.ink },
-  heading: { fontSize: 25, fontWeight: "600", color: c.ink },
+  title: { fontSize: 38, fontWeight: "700", color: c.ink, letterSpacing: -1.5 },
+  heading: {
+    fontSize: 25,
+    fontWeight: "700",
+    color: c.ink,
+    letterSpacing: -0.5,
+  },
   body: { fontSize: 19, lineHeight: 27, color: c.ink },
   note: { color: c.muted, lineHeight: 22, flexShrink: 1 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  section: { gap: 14, paddingTop: 18, borderTopWidth: 1, borderColor: c.rule },
+  section: {
+    gap: 14,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: "#dce4d9",
+    borderRadius: 16,
+    backgroundColor: "#fffef9",
+  },
   field: { gap: 5 },
   label: { fontWeight: "600", color: c.ink },
   input: {
@@ -742,19 +878,19 @@ const styles = StyleSheet.create({
     backgroundColor: c.white,
     minHeight: 48,
     padding: 10,
-    borderRadius: c.radius,
+    borderRadius: 10,
     fontSize: 16,
     color: c.ink,
   },
   multiline: { minHeight: 110, textAlignVertical: "top" },
   button: {
-    minHeight: 44,
+    minHeight: 46,
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
     borderColor: c.accent,
-    borderRadius: c.radius,
-    paddingHorizontal: 14,
+    borderRadius: 10,
+    paddingHorizontal: 16,
     paddingVertical: 9,
     alignSelf: "flex-start",
   },
@@ -771,4 +907,69 @@ const styles = StyleSheet.create({
   error: { color: "#a93226", fontWeight: "600" },
   message: { color: c.accent },
   footer: { marginTop: 20 },
+  feedSection: { gap: 18 },
+  feedHeader: {
+    gap: 10,
+    padding: 24,
+    borderRadius: 17,
+    backgroundColor: "#123d38",
+  },
+  feedEyebrow: {
+    color: "#b5843f",
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1.1,
+  },
+  feedTitle: {
+    color: "#fffef8",
+    fontSize: 32,
+    fontWeight: "700",
+    lineHeight: 38,
+    letterSpacing: -1,
+  },
+  feedNote: { color: "#dcebe1", lineHeight: 22, fontSize: 14 },
+  storyCard: {
+    gap: 11,
+    padding: 22,
+    borderWidth: 1,
+    borderColor: "#dce4d9",
+    borderRadius: 15,
+    backgroundColor: "#fffef9",
+  },
+  storyCategory: {
+    color: c.accent,
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 0.7,
+  },
+  storyTitle: { color: c.ink, fontSize: 21, fontWeight: "700", lineHeight: 27 },
+  emptyCard: {
+    gap: 8,
+    padding: 22,
+    borderRadius: 15,
+    backgroundColor: "#e9f1e8",
+  },
+  profileActions: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  bottomNav: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingHorizontal: 6,
+    paddingTop: 8,
+    paddingBottom: 12,
+    borderTopWidth: 1,
+    borderColor: "#d5e0d5",
+    backgroundColor: "#fffef9",
+  },
+  navItem: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+    minHeight: 53,
+    borderRadius: 9,
+  },
+  navItemActive: { backgroundColor: "#e7f1e9" },
+  navIcon: { color: "#60746a", fontSize: 21, fontWeight: "700" },
+  navLabel: { color: "#60746a", fontSize: 11, fontWeight: "600" },
+  navTextActive: { color: c.accent },
 });

@@ -42,7 +42,7 @@ export const labels = {
       "The resident reviews the evidence and confirms the repair or reopens the case.",
     ],
     scope:
-      "This local prototype demonstrates the app foundation. Complaint intake is planned for the next phase.",
+      "This local prototype demonstrates grievance intake, scoped staff work and synthetic GIS routing. It is not an approved municipal service.",
     check: "Check connection",
     idle: "Check the local API connection.",
     loading: "Checking…",

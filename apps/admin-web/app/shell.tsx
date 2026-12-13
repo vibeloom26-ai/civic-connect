@@ -11,6 +11,7 @@ import {
 import { labels, languages, type Language } from "@vcc/shared-types";
 const Locale = createContext<Language>("en");
 export const useCopy = () => labels[useContext(Locale)];
+export const useLanguage = () => useContext(Locale);
 export function Frame({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>("en"),
     path = usePathname(),

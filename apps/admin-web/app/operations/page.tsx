@@ -503,34 +503,61 @@ export default function Operations() {
         </p>
       ) : null}
       {!token ? (
-        <div className="ops-login">
-          <label>
-            Training role
-            <select
-              value={persona}
-              onChange={(e) => setPersona(e.target.value)}
-            >
-              {personas.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Local development key
-            <input
-              type="password"
-              value={key}
-              onChange={(e) => setKey(e.target.value)}
-              autoComplete="off"
-            />
-          </label>
-          <button disabled={busy || !key} onClick={() => void login()}>
-            Open training workspace
-          </button>
-          <p>
-            The key is read from your local .env file. It is kept in this
-            browser tab only.
-          </p>
+        <div className="ops-entry">
+          <div className="ops-login">
+            <label>
+              Training role
+              <select
+                value={persona}
+                onChange={(e) => setPersona(e.target.value)}
+              >
+                {personas.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Local development key
+              <input
+                type="password"
+                value={key}
+                onChange={(e) => setKey(e.target.value)}
+                autoComplete="off"
+              />
+            </label>
+            <button disabled={busy || !key} onClick={() => void login()}>
+              Open training workspace
+            </button>
+            <p>
+              The key is read from your local .env file. It is kept in this
+              browser tab only.
+            </p>
+          </div>
+          <aside className="ops-entry-guide">
+            <span className="guide-label">TRAINING WORKSPACE</span>
+            <h2>See the work behind every report.</h2>
+            <p>
+              Use a synthetic role to inspect case history, review routing and
+              manage versioned geography.
+            </p>
+            <div className="guide-step">
+              <span>01</span>
+              <p>Choose the role you want to demonstrate.</p>
+            </div>
+            <div className="guide-step">
+              <span>02</span>
+              <p>
+                Use the local key kept in your untracked <code>.env</code> file.
+              </p>
+            </div>
+            <div className="guide-step">
+              <span>03</span>
+              <p>Review only the cases and actions permitted for that role.</p>
+            </div>
+            <small>
+              All displayed people and places are demonstration data.
+            </small>
+          </aside>
         </div>
       ) : (
         <>
@@ -549,6 +576,30 @@ export default function Operations() {
               Refresh
             </button>
           </div>
+          {tab === "queue" ? (
+            <div className="ops-stats" aria-label="Cases in your scope">
+              <div className="ops-stat">
+                <strong>{cases.length}</strong>
+                <span>Visible cases</span>
+              </div>
+              <div className="ops-stat">
+                <strong>
+                  {cases.filter((item) => item.state === "assigned").length}
+                </strong>
+                <span>Assigned</span>
+              </div>
+              <div className="ops-stat">
+                <strong>
+                  {cases.filter((item) => item.state === "under_review").length}
+                </strong>
+                <span>Need review</span>
+              </div>
+              <div className="ops-stat">
+                <strong>{cases.filter((item) => item.overdue).length}</strong>
+                <span>Overdue</span>
+              </div>
+            </div>
+          ) : null}
           <div className="ops-tabs">
             <button
               aria-current={tab === "queue"}
@@ -877,8 +928,9 @@ export default function Operations() {
               <h2>Geography releases</h2>
               <p>
                 Upload a bounded GeoJSON FeatureCollection with kind, externalId
-                and label on each feature. Wards and service areas also need
-                their configured IDs. Review conflicts before activation.
+                and label on each feature. Ward records can be created during
+                import; service areas need a department name or ID. Review
+                conflicts and provenance before activation.
               </p>
               <input
                 type="file"

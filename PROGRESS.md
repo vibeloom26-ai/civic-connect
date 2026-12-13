@@ -1,5 +1,11 @@
 # Progress
 
+## Frontend design pass · 13 December 2026
+
+The portal overview, staff login and scoped workspace, and resident app were restyled without adding paid services or native dependencies. The resident app now has Feed, Explore, Report, My issues and Profile navigation. Feed and Explore use reviewer-approved nearby summaries and show an empty state when none exist. New overview and citizen navigation copy has English, Telugu and Hindi variants. The portal shows case counts from the current role's visible queue and keeps synthetic provenance in view. [Rendered screenshots and scope](docs/FRONTEND-DESIGN.md) are recorded. Browser interaction verified manager sign-in with 51 visible synthetic cases, citizen backend check and sign-in, Feed, Report and Telugu navigation. The 390-pixel citizen sign-in and portal overview had no horizontal overflow. Native handset interaction and translation review remain outstanding.
+
+The final design gate passed workspace typecheck, lint and formatting, all 20 local tests, PRD traceability, Next.js production build, Expo web export and Android Hermes bundle export. The Android app version was advanced to 0.2.0 (version code 2) so the redesigned APK can update the prior install. Physical interaction remains unverified until the new APK is installed on a handset.
+
 ## Live local walkthrough · 13 December 2026
 
 The database, Redis and object storage were healthy. Migrations and synthetic seeding completed. The API and worker were started, along with the Next.js staff portal and Expo citizen web server. API health/readiness, portal home/operations and citizen web entry returned HTTP 200. A live citizen request created ticket `VCC-00000060` in the `assigned` state; a manager could read the case and its map/statistics. All 20 automated tests, workspace typecheck, lint, formatting and PRD traceability passed. [Demo steps](docs/DEMO-WALKTHROUGH.md) explain how to reproduce the flow. The servers run on this computer's loopback addresses and stop when the processes or computer stop.
