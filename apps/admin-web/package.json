@@ -1,0 +1,25 @@
+{
+  "name": "@vcc/admin-web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "next build --webpack",
+    "dev": "next dev --hostname 127.0.0.1 --port 3000",
+    "start": "next start --hostname 127.0.0.1 --port 3000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@vcc/design-tokens": "workspace:*",
+    "@vcc/shared-types": "workspace:*",
+    "@vcc/api-client": "workspace:*",
+    "next": "16.5.1",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "maplibre-gl": "6.22.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "7946.0.16",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.3"
+  }
+}

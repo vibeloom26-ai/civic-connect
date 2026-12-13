@@ -1,0 +1,7 @@
+# Phase 1 database schema
+
+Migration 002 extends the existing identities and geographic reference data. Citizens have a profile, a language, an append-only consent history and OTP challenges. Departments can have a parent. Staff postings have an effective interval, ward jurisdiction, availability and a substitute. Categories allow a parent category. Routing rules point to the ward, category, department, preferred officer and policy.
+
+A grievance stores its citizen, unique ticket, category, confirmed ward, description, current state and primary ownership. Location rows store a landmark and optional WGS84 point. Assignment records and immutable events record prior and new ownership, actors, visibility, notes and event time. Typed case events represent acknowledgement, inspection, progress, assistance, completion, verification and reopen attempts. Evidence links to its event and inherits case authorization. Participants and related cases are separate relationships.
+
+SLA policies define three milestones, reminders, pause rules and escalation roles. Per-case deadline rows preserve the original and current due times and completion. Notices, delivery history and escalation records have deduplication constraints. Feed review rows default to private and require explicit future privacy review. Replay records are unique by actor and key. Preserve all existing Phase 0 data; no destructive reset is part of migration.

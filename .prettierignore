@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+**/dist/
+**/dist-*/
+**/.next/
+**/.expo/
+**/.turbo/
+**/node_modules/
+docs/PRD.md
+**/next-env.d.ts

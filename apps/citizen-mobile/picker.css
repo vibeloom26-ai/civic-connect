@@ -1,0 +1,87 @@
+.picker {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  color: #182b27;
+}
+.picker-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.picker label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+.picker input {
+  min-height: 46px;
+  padding: 10px;
+  border: 1px solid #869a91;
+  border-radius: 6px;
+  font: inherit;
+}
+.picker button {
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid #116553;
+  border-radius: 6px;
+  background: white;
+  color: #116553;
+  font: inherit;
+  cursor: pointer;
+}
+.picker .primary {
+  background: #116553;
+  color: white;
+  font-weight: 600;
+}
+.picker .candidate {
+  text-align: left;
+}
+.picker .map-wrap {
+  height: min(56vh, 470px);
+  min-height: 320px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #9cb4aa;
+  border-radius: 8px;
+}
+.picker .map-canvas {
+  position: absolute;
+  inset: 0;
+}
+.picker .centre-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -85%);
+  font-size: 36px;
+  line-height: 1;
+  color: #116553;
+  text-shadow: 0 1px 4px white;
+  pointer-events: none;
+}
+.picker .recenter {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  background: white;
+  box-shadow: 0 1px 6px #3345;
+}
+.picker .coordinates {
+  font-variant-numeric: tabular-nums;
+}
+.picker .coord-edit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.picker .hint {
+  font-size: 13px;
+  color: #52635c;
+  line-height: 1.4;
+}
+.picker p {
+  margin: 0;
+}

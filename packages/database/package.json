@@ -1,0 +1,20 @@
+{
+  "name": "@vcc/database",
+  "private": true,
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "migrate": "node --env-file-if-exists=../../.env dist/cli.js migrate",
+    "seed": "node --env-file-if-exists=../../.env dist/cli.js seed"
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "@vcc/config": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1"
+  }
+}
