@@ -2,6 +2,10 @@
 
 The running prototype uses fictional people, cases, departments and polygons. The map's training boundaries are outside Vijayawada and are not official ward data. Do not use the demonstration routes for municipal work.
 
+![Citizen web app sign-in and backend connection](citizen-preview.png)
+
+![Staff operations sign-in](operations-preview.png)
+
 ## Open the apps
 
 1. Start the local stack and apps using [local development](LOCAL-DEVELOPMENT.md). Check `http://127.0.0.1:4100/v1/ready` returns HTTP 200.

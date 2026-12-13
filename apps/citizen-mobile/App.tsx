@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Pressable,
   ScrollView,
+  useWindowDimensions,
   StatusBar,
   StyleSheet,
   Text,
@@ -128,6 +129,7 @@ function Input({
   );
 }
 export default function App() {
+  const { width: windowWidth } = useWindowDimensions();
   const [language, setLanguage] = useState<Language>("en"),
     t = copy[language],
     [token, setToken] = useState<string | null>(null),
@@ -345,7 +347,13 @@ export default function App() {
       </View>
     );
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={[
+        styles.content,
+        { width: Math.max(280, Math.min(windowWidth - 40, 720)) },
+      ]}
+    >
       <StatusBar barStyle="dark-content" />
       <Text style={styles.eyebrow}>
         VIJAYAWADA CIVIC CONNECT · SYNTHETIC PROTOTYPE
@@ -709,9 +717,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: c.paper },
   content: {
     alignSelf: "center",
-    width: "100%",
-    boxSizing: "border-box",
-    maxWidth: 760,
     padding: 20,
     paddingTop: 44,
     paddingBottom: 80,
